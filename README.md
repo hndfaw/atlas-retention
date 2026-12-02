@@ -33,3 +33,5 @@ The HTTP API and public database contract are documented in docs/API.md and docs
 ## Evaluation scope
 
 The task is designed around 80 hidden machine points and a 20 point human rubric. Public evaluation materials and results will be added after the scoring plan is registered and the runs are complete. No scores are claimed in this starter snapshot.
+
+The scoring plan was registered before any candidate run. The private grader pre-registration commit is `44ee4ecb78cfd47c5ba967b9d340c556526bb64e`.
