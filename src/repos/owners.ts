@@ -34,6 +34,11 @@ export function listOwnersForDataset(db: SqliteDatabase, datasetId: number): Own
     JOIN dataset_owners d ON d.owner_id = o.id WHERE d.dataset_id = ? ORDER BY o.id`).all(datasetId) as OwnerRow[];
 }
 
+export function listOwners(db: SqliteDatabase, afterId: number, limit: number): OwnerRow[] {
+  return db.prepare("SELECT id, owner_type, owner_key, created_at FROM owners WHERE id > ? ORDER BY id LIMIT ?")
+    .all(afterId, limit) as OwnerRow[];
+}
+
 export function findUserOwner(db: SqliteDatabase, username: string): OwnerRow | undefined {
   return findOwner(db, "user", username);
 }
