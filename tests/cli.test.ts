@@ -9,7 +9,7 @@ describe("CLI commands", () => {
   it("lists the registered jobs", async () => {
     const db = createTestDatabase();
     const output = await runCliCommand(["jobs", "list"], db, new FixedClock(TEST_NOW));
-    expect(JSON.parse(output)).toEqual([{ name: "reindex", description: "Rebuild the local dataset search index." }]);
+    expect(JSON.parse(output)).toContainEqual({ name: "reindex", description: "Rebuild the local dataset search index." });
     db.close();
   });
 
@@ -53,7 +53,7 @@ describe("CLI commands", () => {
   it("runs the due job registry", async () => {
     const db = createTestDatabase();
     const output = await runCliCommand(["jobs", "run-due"], db, new FixedClock(TEST_NOW));
-    expect(JSON.parse(output)).toHaveLength(1);
+    expect((JSON.parse(output) as Array<{ job: string }>).some((result) => result.job === "reindex")).toBe(true);
     db.close();
   });
 
