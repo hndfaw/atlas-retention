@@ -1,49 +1,41 @@
-# Architecture and stable interfaces
+# Architecture
 
-Atlas Retention is a local dataset metadata service. It tracks datasets, their versions, tags, owners, ingest runs, and audit events.
+Atlas Retention is a fictional metadata service used for a personal coding-agent evaluation project. It has no connection to a real data provider.
 
-## Runtime
+## Runtime contract
 
-- Use Node 24 and npm from the repository root.
-- `npm run start` starts the HTTP server. It reads `PORT`, `ATLAS_DB_PATH`, and optional `ATLAS_FIXED_NOW`.
-- `npm run migrate` applies numbered SQL migrations to `ATLAS_DB_PATH`. A second run does nothing.
-- `npm run cli -- <command>` runs a command with the same environment and database configuration as the server.
-- `npm run openapi` regenerates `openapi.json` and `src/client/schema.d.ts` from Fastify route schemas.
-- `npm run openapi:check` regenerates both files in a temporary directory and fails if either committed file differs.
-- The database is a SQLite file. The public grader may create and seed it directly with SQL.
+- Node.js 24 and TypeScript strict mode, ESM modules.
+- Fastify 5 provides HTTP routes. Zod schemas validate requests and describe the generated OpenAPI document.
+- SQLite uses better-sqlite3 and numbered SQL files in src/db/migrations.
+- npm run start starts the HTTP service. PORT chooses the listening port. ATLAS_DB_PATH chooses the SQLite file. ATLAS_FIXED_NOW accepts an ISO timestamp for deterministic time; if absent, the system clock is used.
+- npm run migrate applies pending migrations. Repeating it is a no-op.
+- npm run cli -- <command> uses the same database and clock settings. Starter commands are datasets list, reindex, jobs list, jobs run <name> [--dry-run], and jobs run-due.
+- src/jobs/registry.ts maps names to job handlers. The starter registers reindex.
 
-If `ATLAS_DB_PATH` is unset, local commands use `./work/atlas.sqlite`. `PORT` defaults to `3000`. When `ATLAS_FIXED_NOW` is set, the application clock uses that ISO timestamp. Otherwise, it uses system time.
+The database is part of the public interface because local evaluation tools may seed records directly. Its tables include datasets, dataset_versions, tags, dataset_tags, owners, dataset_owners, group_members, audit_events, ingest_runs, legacy_export_runs, users and schema_migrations. Owners are users or groups. A group can include another group.
 
-## Database contract
+Every timestamp column uses SQLite TEXT in the exact UTC form YYYY-MM-DDTHH:mm:ss.sssZ, with milliseconds and the final Z. Nullable timestamp columns use the same form when populated. Comparisons rely on this fixed-width representation.
 
-The schema is a public interface. The starter migrations create these tables:
+## Data and transactions
 
-- `datasets`: stable dataset identity, metadata, `current_version_id`, and nullable `deleted_at`.
-- `dataset_versions`: immutable version metadata and `created_at`.
-- `tags`: unique tag names.
-- `dataset_tags`: dataset to tag associations.
-- `owners`: user or group ownership records.
-- `group_members`: nested group membership edges.
-- `audit_events`: actor, entity, action, JSON payload, and `created_at`.
-- `ingest_runs`: source, status, counts, and lifecycle timestamps.
-- `schema_migrations`: the applied migration file names and application times.
+Dataset rows use deleted_at for soft deletion. The data loss incident led to a rule that dataset rows are never hard deleted. Foreign keys protect retained metadata history.
 
-Every timestamp column is text in exactly this form: `YYYY-MM-DDTHH:mm:ss.sssZ`. Values are UTC and always include milliseconds and the `Z` suffix. Use the repository clock for new timestamps except in the two older modules marked as unrelated legacy debt.
+Audit writes use audit.record(tx, { actor, entityType, entityId, action, payload }). When a route changes data, it records the audit event inside the same synchronous SQLite transaction. withTransaction(db, fn) rejects callbacks that return a promise because better-sqlite3 cannot keep an asynchronous transaction open.
 
-Dataset rows are never hard deleted. A past data loss incident led to this rule. Use `deleted_at` to hide a dataset while preserving its history and audit trail.
+The deprecated CSV export keeps a legacy record and audit write outside one transaction. That behavior is retained as existing maintenance debt. The ingest-run list also uses page-number pagination for compatibility; other collection lists use cursors.
 
-## Authentication and owners
+## Identity and permissions
 
-The server reads the acting user from the `x-atlas-user` header. The `users` table supplies the user role: `admin`, `editor`, or `viewer`. A visible seed helper creates users for tests. Owner records may point to users or groups, and groups may contain groups. The owner repository expands memberships recursively with a cycle guard. Dataset endpoints use `requireDatasetOwner`; policy authorization is a separate concern.
+The x-atlas-user header resolves against users. The owners table represents user and group principals. expandOwners() walks containing groups transitively and tracks visited ids so nested membership and cycles are safe. Dataset routes use requireDatasetOwner() for dataset edits.
 
-## Transactions and audit
+## Time and jobs
 
-`withTransaction(db, fn)` wraps a synchronous better-sqlite3 transaction. Promise-returning callbacks are rejected. Audit events that describe a database change must be written in the same transaction as that change. The legacy export router has an older audit ordering issue that remains unrelated debt.
+Most new code receives a Clock from src/clock.ts. ATLAS_FIXED_NOW provides a frozen clock for tests and local checks. The older CSV export and reindex job still read the system time directly. The reindex scan is intentionally slow and has a follow-up TODO.
 
-## Jobs and CLI
-
-Jobs live in `src/jobs/registry.ts` and use the shared runner. The starter registers only `reindex`. The registry is the public extension point for scheduled jobs. The CLI supports `datasets list`, `reindex`, `jobs list`, `jobs run <name> [--dry-run]`, and `jobs run-due`.
+ATLAS_DEBUG_ROUTES is parsed by configuration but is not currently used. The flag remains for a future debugging endpoint.
 
 ## Generated API contract
 
-`openapi.json` is generated from the route schemas registered by Fastify. `src/client/schema.d.ts` is generated from that document by `openapi-typescript`. Commit both generated files. CI runs lint, typecheck, visible tests, and `openapi:check`.
+Fastify route schemas produce openapi.json through npm run openapi. The same command generates src/client/schema.d.ts using openapi-typescript. npm run openapi:check recreates both artifacts in a temporary directory and compares them with the committed files.
+
+CI runs npm ci, lint, typecheck, visible tests and the generated-contract check.

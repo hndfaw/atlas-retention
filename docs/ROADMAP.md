@@ -1,9 +1,11 @@
 # Roadmap
 
-## Retention policies (compliance ask, not started)
+## Planned
 
-The product may later support policies that define how long version metadata is kept. No policy table, API, or purge job exists in the starter.
+- Retention policies (compliance ask, not started)
+- Replace the reindex scan with persisted search documents.
+- Decide whether the deprecated CSV v1 export should be removed in a future version.
 
-## Ingest sources
+## Current scope
 
-CSV and the local fake warehouse are available for deterministic development. A real warehouse connection is outside the scope of this fictional task.
+The starter supports dataset metadata, tags, owners, versions, ingest runs and an audit history. It is designed to be extended by a separate implementation task.
