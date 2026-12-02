@@ -39,7 +39,9 @@ export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
     transform: jsonSchemaTransform,
   });
   registerErrorHandler(app);
-  registerApi(app.withTypeProvider<ZodTypeProvider>(), db, clock);
+  app.after(() => {
+    registerApi(app.withTypeProvider<ZodTypeProvider>(), db, clock);
+  });
   return app;
 }
 
