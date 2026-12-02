@@ -24,7 +24,17 @@ describe("applyMigrations", () => {
     const db = createDb();
     const result = applyMigrations(db, directory, new FixedClock("2026-01-01T00:00:00.000Z"));
     const tables = (db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>).map((row) => row.name);
-    expect(result.applied).toHaveLength(9);
+    expect(result.applied).toEqual(expect.arrayContaining([
+      "0001_users.sql",
+      "0002_datasets.sql",
+      "0003_dataset_versions.sql",
+      "0004_tags.sql",
+      "0005_dataset_tags.sql",
+      "0006_owners.sql",
+      "0007_audit_events.sql",
+      "0008_ingest_runs.sql",
+      "0009_indexes.sql",
+    ]));
     expect(tables).toEqual(expect.arrayContaining(["datasets", "dataset_versions", "tags", "dataset_tags", "owners", "group_members", "audit_events", "ingest_runs", "schema_migrations", "users", "dataset_owners"]));
     db.close();
   });
@@ -39,19 +49,19 @@ describe("applyMigrations", () => {
 
   it("does not rerun applied migrations", () => {
     const db = createDb();
-    applyMigrations(db, directory);
+    const first = applyMigrations(db, directory);
     const second = applyMigrations(db, directory);
     expect(second.applied).toEqual([]);
-    expect(second.skipped).toHaveLength(9);
+    expect(second.skipped).toHaveLength(first.applied.length);
     db.close();
   });
 
   it("does not duplicate migration history when run twice", () => {
     const db = createDb();
-    applyMigrations(db, directory);
+    const first = applyMigrations(db, directory);
     applyMigrations(db, directory);
     const count = db.prepare("SELECT COUNT(*) AS total FROM schema_migrations").get() as { total: number };
-    expect(count.total).toBe(9);
+    expect(count.total).toBe(first.applied.length);
     db.close();
   });
 });

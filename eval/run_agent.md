@@ -4,7 +4,7 @@ This file describes the planned run procedure. Exact run dates, tools, model ver
 
 ## Candidate setup
 
-- Use three fresh clones of the public task-v2 commit for Codex and three for Antigravity. The original task-v1 tag remains unchanged; task-v2 only corrects the starter job inventory checks before any candidate run.
+- Use three fresh clones of the public task-v4 commit for Codex and three for Antigravity. The original task-v1 through task-v3 tags remain unchanged. Task-v2 corrects starter job inventory checks, task-v3 makes migration idempotency tests compatible with the required additive migration, and task-v4 corrects Swagger route registration so the generated OpenAPI contract includes the live routes. No candidate runs were collected against earlier tags.
 - Install dependencies from the committed lockfile with npm ci before the agent starts. Confirm this works from the prepared local package cache. Keep node_modules out of the candidate diff.
 - Give each run only the exact contents of TASK.md as the task message. Do not add hints or grader details.
 - Use Node 24. Record the tool, model as reported by the CLI, date, elapsed time, start commit, final commit, and whether the run completed.
