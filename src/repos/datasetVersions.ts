@@ -5,6 +5,12 @@ export function findVersionById(db: SqliteDatabase, id: number): DatasetVersionR
   return db.prepare("SELECT * FROM dataset_versions WHERE id = ?").get(id) as DatasetVersionRow | undefined;
 }
 
+export function findVersionByKey(db: SqliteDatabase, datasetId: number, versionKey: string): DatasetVersionRow | undefined {
+  return db.prepare("SELECT * FROM dataset_versions WHERE dataset_id = ? AND version_key = ?").get(datasetId, versionKey) as
+    | DatasetVersionRow
+    | undefined;
+}
+
 export function insertDatasetVersion(
   db: SqliteDatabase,
   input: { datasetId: number; versionKey: string; metadata: unknown; createdAt: string },

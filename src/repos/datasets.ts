@@ -38,6 +38,15 @@ export function updateDatasetDescription(db: SqliteDatabase, id: number, descrip
     .run(description, updatedAt, id).changes > 0;
 }
 
+export function updateDatasetMetadata(
+  db: SqliteDatabase,
+  id: number,
+  input: { name: string; description: string; updatedAt: string },
+): boolean {
+  return db.prepare("UPDATE datasets SET name = ?, description = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL")
+    .run(input.name, input.description, input.updatedAt, id).changes > 0;
+}
+
 export function setCurrentVersion(db: SqliteDatabase, datasetId: number, versionId: number, updatedAt: string): boolean {
   return db.prepare("UPDATE datasets SET current_version_id = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL")
     .run(versionId, updatedAt, datasetId).changes > 0;
