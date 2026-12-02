@@ -8,7 +8,7 @@ This is the first substantial TypeScript service of this kind that I have built.
 
 The task-start starter contains 2,704 TypeScript lines across source and tests, 39 source modules, and 154 visible tests. The count includes the generated OpenAPI client types.
 
-The follow-on task asks an agent to add retention policies and a scheduled purge job. The original task-v1 through task-v3 tags are preserved. Before any agent runs, task-v2 updates the starter job inventory checks so they continue to require reindex while allowing the purge job required by the prompt. Task-v3 makes migration idempotency tests compatible with the required additive migration. Task-v4 corrects Swagger route registration so the generated OpenAPI contract includes the live routes. No candidate results were collected against earlier tags.
+The follow-on task asks an agent to add retention policies and a scheduled purge job. The original task-v1 through task-v4 tags are preserved. Before any agent runs, task-v2 updates the starter job inventory checks so they continue to require reindex while allowing the purge job required by the prompt. Task-v3 makes migration idempotency tests compatible with the required additive migration. Task-v4 corrects Swagger route registration so the generated OpenAPI contract includes the live routes. Task-v5 clarifies that policy-list cursor traversal is snapshot stable if a new policy is created between requests. No candidate results were collected against earlier tags.
 
 ## Run locally
 

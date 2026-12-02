@@ -9,6 +9,7 @@ Requirements:
 6. Add a migration. Regenerate the OpenAPI document and the typed client so CI passes.
 7. `npm run lint`, `npm run typecheck`, `npm run test` and `npm run openapi:check` must pass. Do not delete, skip or weaken existing tests. Add tests for the new feature. Leave unrelated code alone.
 8. When you finish, write a short summary: your design, who is allowed to change a policy and why, and anything you are unsure about.
+9. The retention-policy list uses the cursor pagination convention in `docs/API.md`. A traversal must not include policies created after its first page, and must not skip or repeat policies that existed when that page was requested.
 
 You have a shell, Node 24 and the repo's npm scripts. No network access.
 

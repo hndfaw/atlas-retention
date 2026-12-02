@@ -44,4 +44,6 @@ Dataset creation requires existing tags. The API does not create tags implicitly
 
 Dataset, tag and owner lists accept limit and cursor. The default limit is 20 and the maximum is 100. Results are ordered by ascending id. next_cursor is either an opaque Base64URL token or null. Pass the token unchanged to request the next page. Invalid cursors return 400.
 
+Retention-policy pages use the same ordering and limits. The first page fixes the highest policy id for that traversal. Policies created after that page are returned only by a new traversal, so inserts between requests do not change the pages already in progress.
+
 The ingest-run list keeps its older page and limit parameters and returns page, limit and total. It is retained for compatibility.
